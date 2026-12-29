@@ -5,10 +5,1098 @@ toc-depth: 5
 toc-location: left
 title: Standard Curve Testing - Resorufin 10mM Stock from 20261216
 date: '2026-12-23'
-draft: true
+draft: false
 engine: knitr
 categories: 
   - "2026"
   - "resorufin"
   - "standard curve"
+image: "/posts/2026/2026-12-23-Standard-Curve-Testing---Resorufin-10mM-Stock-from-20261216/04.00-resorufin-20261223-std_curve_files/figure-gfm/fit-plot-1.png"
 ---
+# INTRO
+
+A resorufin ([Sigma 73144-20MG; 95%](https://www.sigmaaldrich.com/US/en/product/sigma/73144); Sigma website) standard curve was created from the [10mM stock solution in dimethyl sulfoxide (DMSO) made on 20261216](../2026-12-16-Reagents---Resorufin-10mM-Stock-Solution/index.qmd) (Notebook entry).
+
+Markdown below was knitted from [`04.00-resorufin-20261223-std_curve.Rmd`](https://github.com/oyster-broodstock/research-development/blob/main/code/04.00-resorufin-20261223-std_curve.Rmd) (GitHub).
+
+- [TL'DR](#conclusions) (fast forward to conclusions below)
+
+# MATERIALS & METHODS
+
+Standards were prepared as follows:
+
+| Standard | Diluent(uL) | Stock(uL) | Concentration(uM) | Wells      |
+|----------|-------------|-----------|-------------------|------------|
+| 1        | 1425        | 75        | 500               | A1, B1, C1 |
+| 2        | 1462.5      | 37.5      | 250               | A2, B2, C2 |
+| 3        | 1481.25     | 18.75     | 125               | A3, B3, C3 |
+| 4        | 1485        | 15        | 100               | A4, B4, C4 |
+| 5        | 1492.5      | 7.5       | 50                | A5, B5, C5 |
+| 6        | 1496.25     | 3.75      | 25                | A6, B6, C6 |
+| 7        | 1499.625    | 0.375     | 2.5               | A7, B7, C7 |
+| 8        | 1500        | 0         | 0                 | A8, B8, C8 |
+
+The curve was run in triplicate in resazurin working stock (prepared 20261223) in a 96-well plate with 200uL per well.
+
+Fluorescence was measured once using a Synergy HTX plate reader (Agilent).
+
+The highest concentration of the curve (500uM) was chosen based on the usual starting concentration of resazurin in our stock solutions (~440uM; 0.111mg/mL).
+
+![Photograph of the 96-well plate containing the resorufin standard curve (rows A-C, columns 1-8).](./20231223-plate-01.jpg)
+
+## Data
+
+Raw data are in [`data/UW/raw/resazurin/20261223-resorufin-std_curve`](https://github.com/oyster-broodstock/research-development/tree/main/data/UW/raw/resazurin/20261223-resorufin-std_curve) (GitHub):
+
+- `Experiment1.txt`: Raw fluorescence data.
+
+- `Experiment1.xpt`: Gen5 (Agilent) experiment file.
+
+# RESULTS
+
+<!-- BEGIN KNITTED MARKDOWN: 04.00-resorufin-20261223-std_curve.md -->
+
+---
+
+# 1 Background
+
+On 20261223, a resorufin standard curve was made in resazurin working
+stock (prepared 20261223) and read once on the Synergy HTX plate reader.
+Each standard was run in triplicate in a 96-well plate, 200µL per well
+(excitation 528/20, emission 590/20, gain 35).
+
+| Standard | Diluent(uL) | Stock(uL) | Concentration(uM) | Wells      |
+|:---------|:------------|:----------|:------------------|:-----------|
+| 1        | 1425        | 75        | 500               | A1, B1, C1 |
+| 2        | 1462.5      | 37.5      | 250               | A2, B2, C2 |
+| 3        | 1481.25     | 18.75     | 125               | A3, B3, C3 |
+| 4        | 1485        | 15        | 100               | A4, B4, C4 |
+| 5        | 1492.5      | 7.5       | 50                | A5, B5, C5 |
+| 6        | 1496.25     | 3.75      | 25                | A6, B6, C6 |
+| 7        | 1499.625    | 0.375     | 2.5               | A7, B7, C7 |
+| 8        | 1500        | 0         | 0                 | A8, B8, C8 |
+
+Standard 8 is resazurin working stock with no resorufin added, so it is
+the blank: the background fluorescence of resazurin itself.
+
+Resazurin assays are read in relative fluorescence units (RFU), which
+can’t be compared directly between plate readers, gains or volumes. A
+standard curve converts RFU to resorufin concentration and shows where,
+if anywhere, the response is linear. This script asks:
+
+1.  How reproducible are the replicate wells?
+2.  Is fluorescence linear with resorufin concentration and, if so, over
+    what range?
+3.  What model best converts RFU to resorufin concentration?
+4.  What is the lowest concentration that can be detected above the
+    blank?
+5.  What is the highest RFU an assay can reach, given the working
+    solution’s resazurin concentration?
+
+Full notes are in
+`data/UW/raw/resazurin/20261223-resorufin-std_curve/README.md`.
+
+## 1.1 Plate layout
+
+From the README: rows `A`-`C` are the three replicates, and columns
+`01`-`08` are standards 1-8. All other wells were empty. The Load Data
+checks confirm this: empty wells read near zero, and RFU falls from
+column `01` to column `08` in every row.
+
+## 1.2 Resazurin working solution
+
+Each resazurin molecule can be reduced to at most one resorufin
+molecule, so the working solution’s resazurin concentration sets the
+highest resorufin concentration an assay can reach. The working solution
+is made from a 50mg/mL stock of resazurin sodium salt (Sigma-Aldrich
+199303, MW 251.17g/mol), diluted 0.00222x:
+
+|  | Resazurin (mg/mL) | Resazurin (µM) |
+|----|:---|:---|
+| Nominal (as weighed) | 50 x 0.00222 = 0.111 | 0.111 / 251.17 x 10⁶ ≈ 442 |
+| Adjusted for 75% dye content | 0.111 x 0.75 = 0.083 | ≈ 331 |
+
+The product’s dye content is 75%: only 75% of the powder’s mass is
+resazurin sodium salt. The actual value varies by lot (see the lot’s
+Certificate of Analysis). The 500µM top standard was chosen to sit just
+above the nominal concentration.
+
+## 1.3 Expected outputs
+
+All outputs are written to
+`outputs/04.00-resorufin-20261223-std_curve/`.
+
+| File | Description |
+|:---|:---|
+| `figures/` | All plots generated by this script |
+| `standards.csv` | Per-well data: raw and blank-corrected RFU |
+| `standards_summary.csv` | Mean, SD and CV of each standard |
+| `linear_range.csv` | Linear fits over increasing concentration ranges, with back-calculated recovery |
+| `model_comparison.csv` | Fit statistics for each candidate model |
+| `power_model.csv` | Coefficients of the power model, for converting RFU to µM |
+| `back_calculated.csv` | Each standard’s concentration predicted from its RFU by each model |
+| `max_signal.csv` | Predicted RFU if all the working solution’s resazurin were converted to resorufin |
+
+# 2 Setup
+
+Loads packages and defines the paths, standard concentrations and helper
+functions used by the rest of the script.
+
+## 2.1 Knitr options
+
+Sets how code and output appear in the knitted report.
+`results = 'hold'` keeps each chunk’s output together, below its code.
+
+``` r
+knitr::opts_chunk$set(
+  echo = TRUE,         # Display code chunks
+  eval = TRUE,         # Evaluate code chunks
+  warning = FALSE,     # Hide warnings
+  message = FALSE,     # Hide messages
+  comment = "",        # Prevents appending '##' to beginning of lines in code output
+  results = 'hold'     # Holds output so it's all printed together after code chunk
+)
+```
+
+## 2.2 Load libraries
+
+`tidyverse` does most of the data handling and plotting. `broom` turns
+model output into tables.
+
+``` r
+library(tidyverse)
+library(broom)        # tidy(), glance()
+```
+
+## 2.3 Paths
+
+Finds the repo’s root directory, so the script runs from any location
+within the repo, then creates the output directories.
+
+``` r
+proj_root <- rprojroot::find_root(
+  rprojroot::is_rstudio_project | rprojroot::is_git_root)
+
+data_dir <- file.path(proj_root, "data", "UW", "raw", "resazurin",
+                      "20261223-resorufin-std_curve")
+out_dir  <- file.path(proj_root, "outputs", "04.00-resorufin-20261223-std_curve")
+fig_dir  <- file.path(out_dir, "figures")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+```
+
+## 2.4 Define standards
+
+Creates a lookup table of each standard’s concentration and plate
+column, from the README. `recovery_limits` is the window (80-120%) that
+a back-calculated standard must fall in for a model to count as accurate
+at that concentration, a common acceptance criterion for calibration
+curves.
+
+``` r
+standards_key <- tibble(
+  standard = 1:8,
+  conc_um  = c(500, 250, 125, 100, 50, 25, 2.5, 0),
+  column   = 1:8
+)
+
+replicate_rows  <- c("A", "B", "C")
+recovery_limits <- c(80, 120)
+
+# Resazurin working solution (see Background)
+resazurin_mw     <- 251.17          # g/mol, sodium salt
+working_mg_ml    <- 50 * 0.00222    # stock (mg/mL) x dilution
+dye_content      <- 0.75
+resazurin_um     <- c(nominal  = working_mg_ml / resazurin_mw * 1e6,
+                      adjusted = working_mg_ml * dye_content / resazurin_mw * 1e6)
+
+standards_key
+resazurin_um
+```
+
+    # A tibble: 8 × 3
+      standard conc_um column
+         <int>   <dbl>  <int>
+    1        1   500        1
+    2        2   250        2
+    3        3   125        3
+    4        4   100        4
+    5        5    50        5
+    6        6    25        6
+    7        7     2.5      7
+    8        8     0        8
+     nominal adjusted 
+    441.9318 331.4488 
+
+## 2.5 Helper functions
+
+Defines code that is reused below:
+
+- `read_plate()`: extracts the fluorescence values from a plate reader
+  export.
+- `recovery()`: back-calculated concentration as a percentage of the
+  actual concentration.
+- `show_table()`: formats tables for the report.
+- `save_fig()`: saves a plot to the `figures/` directory.
+
+``` r
+# One plate export -> one row per well.
+read_plate <- function(path) {
+  lines <- str_trim(read_lines(path))
+  start <- which(lines == "Results")
+
+  tibble(line = lines[(start + 2):length(lines)]) %>%
+    filter(str_detect(line, "^[A-H]\\t")) %>%
+    separate_wider_regex(line, c(row = "^[A-H]", "\\t", reads = ".*")) %>%
+    separate_longer_delim(reads, "\t") %>%
+    filter(str_detect(reads, "^[0-9]+$")) %>%     # drop the filter-set label
+    mutate(column = row_number(), .by = row) %>%
+    transmute(row, column, plate_well = sprintf("%s%02d", row, column),
+              rfu = as.numeric(reads))
+}
+
+recovery <- function(predicted, actual) 100 * predicted / actual
+
+# Left-aligned because rmarkdown's numbered sections garble tables whose first
+# column is right-aligned.
+show_table <- function(df, digits) {
+  df %>%
+    mutate(across(any_of("p.value"), \(p) format.pval(p, digits = 2, eps = 0.001))) %>%
+    knitr::kable(digits = digits, align = "l")
+}
+
+save_fig <- function(plot, name, width = 7, height = 5) {
+  ggsave(file.path(fig_dir, name), plot, width = width, height = height)
+}
+
+theme_set(theme_classic(base_size = 12) +
+            theme(strip.background = element_blank(),
+                  strip.text = element_text(face = "bold")))
+```
+
+# 3 Load Data
+
+Reads the plate export, checks the layout, and removes the blank’s
+background from every standard.
+
+## 3.1 Plate reads
+
+Reads all 96 wells from the export.
+
+``` r
+plate <- read_plate(file.path(data_dir, "Experiment1.txt"))
+
+str(plate)
+```
+
+    tibble [96 × 4] (S3: tbl_df/tbl/data.frame)
+     $ row       : chr [1:96] "A" "A" "A" "A" ...
+     $ column    : int [1:96] 1 2 3 4 5 6 7 8 9 10 ...
+     $ plate_well: chr [1:96] "A01" "A02" "A03" "A04" ...
+     $ rfu       : num [1:96] 16273 11772 7212 6493 4260 ...
+
+## 3.2 Empty wells
+
+Wells outside the standards should be empty and read near zero. A high
+value here would mean the layout is wrong or a well was contaminated.
+
+``` r
+empty_wells <- plate %>%
+  filter(!(row %in% replicate_rows & column %in% standards_key$column))
+
+empty_wells %>%
+  summarise(n_wells = n(), max_rfu = max(rfu))
+```
+
+    # A tibble: 1 × 2
+      n_wells max_rfu
+        <int>   <dbl>
+    1      72       3
+
+## 3.3 Standards
+
+Keeps the standard wells and attaches each one’s concentration. The
+check stops the script if any standard doesn’t have three replicates, or
+if RFU doesn’t fall from standard 1 to standard 8 in every row.
+
+``` r
+standards <- plate %>%
+  filter(row %in% replicate_rows) %>%
+  inner_join(standards_key, by = "column") %>%
+  rename(replicate = row)
+
+stopifnot(all(count(standards, standard)$n == 3),
+          all(summarise(arrange(standards, column),
+                        ok = all(diff(rfu) < 0), .by = replicate)$ok))
+
+str(standards)
+```
+
+    tibble [24 × 6] (S3: tbl_df/tbl/data.frame)
+     $ replicate : chr [1:24] "A" "A" "A" "A" ...
+     $ column    : int [1:24] 1 2 3 4 5 6 7 8 1 2 ...
+     $ plate_well: chr [1:24] "A01" "A02" "A03" "A04" ...
+     $ rfu       : num [1:24] 16273 11772 7212 6493 4260 ...
+     $ standard  : int [1:24] 1 2 3 4 5 6 7 8 1 2 ...
+     $ conc_um   : num [1:24] 500 250 125 100 50 25 2.5 0 500 250 ...
+
+## 3.4 Blank correction
+
+Subtracts the mean of the three blank (0µM) wells from every well.
+`net_rfu` is the fluorescence due to resorufin alone.
+
+``` r
+blank_mean <- mean(standards$rfu[standards$conc_um == 0])
+blank_sd   <- sd(standards$rfu[standards$conc_um == 0])
+
+standards <- standards %>%
+  mutate(net_rfu = rfu - blank_mean)
+
+c(blank_mean = blank_mean, blank_sd = blank_sd)
+```
+
+    blank_mean   blank_sd 
+     636.00000   16.52271 
+
+# 4 Replicates
+
+## 4.1 Summary
+
+Summarises each standard’s three replicates. The coefficient of
+variation (`cv_pct`, SD as a percentage of the mean) shows how
+reproducible the pipetting and reads were. Below ~5% is good for a plate
+assay.
+
+``` r
+standards_summary <- standards %>%
+  summarise(n = n(), mean_rfu = mean(rfu), sd_rfu = sd(rfu),
+            cv_pct = 100 * sd_rfu / mean_rfu, mean_net_rfu = mean(net_rfu),
+            .by = c(standard, conc_um))
+
+str(standards_summary)
+show_table(standards_summary, digits = 1)
+```
+
+    tibble [8 × 7] (S3: tbl_df/tbl/data.frame)
+     $ standard    : int [1:8] 1 2 3 4 5 6 7 8
+     $ conc_um     : num [1:8] 500 250 125 100 50 25 2.5 0
+     $ n           : int [1:8] 3 3 3 3 3 3 3 3
+     $ mean_rfu    : num [1:8] 16249 11973 7221 6521 4319 ...
+     $ sd_rfu      : num [1:8] 145 496.6 136.2 49.4 114.5 ...
+     $ cv_pct      : num [1:8] 0.892 4.148 1.886 0.757 2.652 ...
+     $ mean_net_rfu: num [1:8] 15613 11337 6585 5885 3683 ...
+
+| standard | conc_um | n   | mean_rfu | sd_rfu | cv_pct | mean_net_rfu |
+|:---------|:--------|:----|:---------|:-------|:-------|:-------------|
+| 1        | 500.0   | 3   | 16249.3  | 145.0  | 0.9    | 15613.3      |
+| 2        | 250.0   | 3   | 11973.3  | 496.6  | 4.1    | 11337.3      |
+| 3        | 125.0   | 3   | 7220.7   | 136.2  | 1.9    | 6584.7       |
+| 4        | 100.0   | 3   | 6521.0   | 49.4   | 0.8    | 5885.0       |
+| 5        | 50.0    | 3   | 4319.0   | 114.5  | 2.7    | 3683.0       |
+| 6        | 25.0    | 3   | 2815.7   | 15.6   | 0.6    | 2179.7       |
+| 7        | 2.5     | 3   | 1063.7   | 12.7   | 1.2    | 427.7        |
+| 8        | 0.0     | 3   | 636.0    | 16.5   | 2.6    | 0.0          |
+
+## 4.2 Plot
+
+Plots every well’s raw RFU against concentration. The second panel uses
+log scales so that the low standards, which are crowded together in the
+first panel, can be seen.
+
+``` r
+plot_curve <- function(wells, means) {
+  ggplot(wells, aes(conc_um, rfu)) +
+    geom_line(data = means, aes(y = mean_rfu), colour = "grey60") +
+    geom_point(size = 2, alpha = 0.7, colour = "#0072B2")
+}
+
+p_curve <- plot_curve(standards, standards_summary) +
+  labs(x = "Resorufin (µM)", y = "Raw fluorescence (RFU)")
+
+p_curve_log <- plot_curve(filter(standards, conc_um > 0),
+                          filter(standards_summary, conc_um > 0)) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Resorufin (µM, log scale, 0µM not shown)",
+       y = "Raw fluorescence (RFU, log scale)")
+
+p_curve
+```
+
+![](04.00-resorufin-20261223-std_curve_files/figure-gfm/curve-plot-1.png)<!-- -->
+
+``` r
+p_curve_log
+```
+
+![](04.00-resorufin-20261223-std_curve_files/figure-gfm/curve-plot-2.png)<!-- -->
+
+``` r
+save_fig(p_curve, "std_curve_raw.png")
+save_fig(p_curve_log, "std_curve_raw_log.png")
+```
+
+# 5 Linearity
+
+A linear standard curve has a constant slope: each extra µM of resorufin
+adds the same amount of RFU. These sections test whether that holds.
+
+## 5.1 RFU per µM between standards
+
+Calculates the slope between each pair of neighbouring standards. If the
+curve were linear, these slopes would all be about the same.
+
+``` r
+local_slopes <- standards_summary %>%
+  arrange(conc_um) %>%
+  transmute(range_um = paste(lag(conc_um), "-", conc_um),
+            rfu_per_um = (mean_rfu - lag(mean_rfu)) / (conc_um - lag(conc_um))) %>%
+  filter(!is.na(rfu_per_um))
+
+str(local_slopes)
+show_table(local_slopes, digits = 1)
+```
+
+    tibble [7 × 2] (S3: tbl_df/tbl/data.frame)
+     $ range_um  : chr [1:7] "0 - 2.5" "2.5 - 25" "25 - 50" "50 - 100" ...
+     $ rfu_per_um: num [1:7] 171.1 77.9 60.1 44 28 ...
+
+| range_um  | rfu_per_um |
+|:----------|:-----------|
+| 0 - 2.5   | 171.1      |
+| 2.5 - 25  | 77.9       |
+| 25 - 50   | 60.1       |
+| 50 - 100  | 44.0       |
+| 100 - 125 | 28.0       |
+| 125 - 250 | 38.0       |
+| 250 - 500 | 17.1       |
+
+## 5.2 Linear fits over increasing ranges
+
+Fits a straight line (`rfu ~ conc_um`) to the standards from 0µM up to
+each concentration in turn, then uses that line to back-calculate the
+concentration of each standard in the range. The linear range is the
+widest range in which every standard back-calculates to within 80-120%
+of its actual concentration. R² is shown for comparison, but it can be
+high even for a curved relationship, so it isn’t used to decide.
+
+``` r
+linear_range <- standards_key %>%
+  filter(conc_um >= 25) %>%
+  arrange(conc_um) %>%
+  mutate(fit = map(conc_um, \(mx) lm(rfu ~ conc_um, data = filter(standards, conc_um <= mx))),
+         r2  = map_dbl(fit, \(f) summary(f)$r.squared),
+         recov = map2(fit, conc_um, \(f, mx) {
+           filter(standards, conc_um > 0, conc_um <= mx) %>%
+             mutate(pred = (rfu - coef(f)[[1]]) / coef(f)[[2]]) %>%
+             summarise(min_recovery = min(recovery(pred, conc_um)),
+                       max_recovery = max(recovery(pred, conc_um)))
+         })) %>%
+  unnest(recov) %>%
+  transmute(max_conc_um = conc_um,
+            intercept = map_dbl(fit, \(f) coef(f)[[1]]),
+            slope     = map_dbl(fit, \(f) coef(f)[[2]]),
+            r2, min_recovery, max_recovery,
+            passes = min_recovery >= recovery_limits[1] & max_recovery <= recovery_limits[2])
+
+str(linear_range)
+show_table(linear_range, digits = 3)
+```
+
+    tibble [6 × 7] (S3: tbl_df/tbl/data.frame)
+     $ max_conc_um : num [1:6] 25 50 100 125 250 500
+     $ intercept   : num [1:6] 740 808 1013 1129 1440 ...
+     $ slope       : num [1:6] 83.5 72.3 58 52.2 44.3 ...
+     $ r2          : num [1:6] 0.991 0.989 0.977 0.973 0.975 ...
+     $ min_recovery: num [1:6] 98.7 95.1 28.4 -57.5 -348.9 ...
+     $ max_recovery: num [1:6] 162 150 126 130 136 ...
+     $ passes      : logi [1:6] FALSE FALSE FALSE FALSE FALSE FALSE
+
+| max_conc_um | intercept | slope  | r2    | min_recovery | max_recovery | passes |
+|:------------|:----------|:-------|:------|:-------------|:-------------|:-------|
+| 25          | 739.698   | 83.500 | 0.991 | 98.745       | 162.062      | FALSE  |
+| 50          | 807.661   | 72.306 | 0.989 | 95.106       | 149.553      | FALSE  |
+| 100         | 1012.865  | 57.978 | 0.977 | 28.380       | 125.506      | FALSE  |
+| 125         | 1129.029  | 52.237 | 0.973 | -57.452      | 130.402      | FALSE  |
+| 250         | 1440.289  | 44.285 | 0.975 | -348.914     | 135.971      | FALSE  |
+| 500         | 2276.524  | 30.961 | 0.935 | -1579.436    | 140.465      | FALSE  |
+
+## 5.3 Without the 2.5µM standard
+
+2.5µM is the only standard between the blank and 25µM, so it has a large
+influence on the low end of every fit above. This repeats the test with
+it left out, to check whether a linear range appears above 2.5µM.
+
+``` r
+linear_range_no2.5 <- standards_key %>%
+  filter(conc_um >= 50) %>%
+  arrange(conc_um) %>%
+  mutate(recov = map(conc_um, \(mx) {
+    s <- filter(standards, conc_um >= 25, conc_um <= mx)
+    f <- lm(rfu ~ conc_um, data = s)
+    s %>%
+      mutate(pred = (rfu - coef(f)[[1]]) / coef(f)[[2]]) %>%
+      summarise(r2 = summary(f)$r.squared,
+                min_recovery = min(recovery(pred, conc_um)),
+                max_recovery = max(recovery(pred, conc_um)))
+  })) %>%
+  unnest(recov) %>%
+  transmute(range_um = paste("25 -", conc_um), r2, min_recovery, max_recovery,
+            passes = min_recovery >= recovery_limits[1] & max_recovery <= recovery_limits[2])
+
+str(linear_range_no2.5)
+show_table(linear_range_no2.5, digits = 3)
+```
+
+    tibble [5 × 5] (S3: tbl_df/tbl/data.frame)
+     $ range_um    : chr [1:5] "25 - 50" "25 - 100" "25 - 125" "25 - 250" ...
+     $ r2          : num [1:5] 0.992 0.992 0.985 0.99 0.953
+     $ min_recovery: num [1:5] 97.6 89.3 80.4 60.3 -76.5
+     $ max_recovery: num [1:5] 104 113 115 113 133
+     $ passes      : logi [1:5] TRUE TRUE TRUE FALSE FALSE
+
+| range_um | r2    | min_recovery | max_recovery | passes |
+|:---------|:------|:-------------|:-------------|:-------|
+| 25 - 50  | 0.992 | 97.572       | 104.390      | TRUE   |
+| 25 - 100 | 0.992 | 89.340       | 112.518      | TRUE   |
+| 25 - 125 | 0.985 | 80.414       | 115.125      | TRUE   |
+| 25 - 250 | 0.990 | 60.296       | 113.263      | FALSE  |
+| 25 - 500 | 0.953 | -76.505      | 132.843      | FALSE  |
+
+## 5.4 Log-log slope
+
+On log scales, a straight line with a slope of 1 means RFU is
+proportional to concentration (linear). A slope below 1 means each extra
+µM adds less signal than the last. This uses blank-corrected RFU,
+because the blank’s background would otherwise distort the slope.
+
+``` r
+loglog_fit <- lm(log(net_rfu) ~ log(conc_um), data = filter(standards, conc_um > 0))
+
+loglog_slope <- tidy(loglog_fit, conf.int = TRUE) %>%
+  filter(term == "log(conc_um)") %>%
+  select(slope = estimate, conf.low, conf.high) %>%
+  mutate(p.value = 2 * pt(-abs((slope - 1) / tidy(loglog_fit)$std.error[2]),
+                         df = df.residual(loglog_fit)))
+
+str(loglog_slope)
+show_table(loglog_slope, digits = 3)
+```
+
+    tibble [1 × 4] (S3: tbl_df/tbl/data.frame)
+     $ slope    : num 0.691
+     $ conf.low : num 0.674
+     $ conf.high: num 0.707
+     $ p.value  : num 1.02e-19
+
+| slope | conf.low | conf.high | p.value |
+|:------|:---------|:----------|:--------|
+| 0.691 | 0.674    | 0.707     | \<0.001 |
+
+# 6 Calibration Model
+
+Compares candidate models for converting RFU to resorufin concentration,
+so that assay results can be reported in µM (and, multiplied by volume,
+in nmol) instead of RFU.
+
+## 6.1 Candidate models
+
+All three are fit to blank-corrected RFU of the non-blank standards:
+
+- **Linear**: `net_rfu = b × conc`. The simplest model, and correct only
+  if the curve is linear.
+- **Quadratic**: `net_rfu = b1 × conc + b2 × conc²`. A common choice for
+  curves that bend.
+- **Power**: `net_rfu = a × conc^b`, fitted on log scales. Matches the
+  straight line seen in the log-scale plot.
+
+Linear and quadratic are forced through zero, because blank-corrected
+RFU is zero by definition at 0µM.
+
+``` r
+fit_dat <- filter(standards, conc_um > 0)
+
+models <- list(
+  linear    = lm(net_rfu ~ 0 + conc_um, data = fit_dat),
+  quadratic = lm(net_rfu ~ 0 + conc_um + I(conc_um^2), data = fit_dat),
+  power     = loglog_fit
+)
+
+map(models, coef)
+```
+
+    $linear
+     conc_um 
+    36.02072 
+
+    $quadratic
+         conc_um I(conc_um^2) 
+     62.56046524  -0.06301791 
+
+    $power
+     (Intercept) log(conc_um) 
+       5.4632102    0.6906051 
+
+## 6.2 Back-calculation
+
+Converts each well’s RFU back to concentration with each model. This is
+how the models will be used on assay samples, so it is the fairest test.
+The quadratic is solved with the quadratic formula.
+
+``` r
+invert <- list(
+  linear    = \(y, m) y / coef(m)[[1]],
+  quadratic = \(y, m) { b1 <- coef(m)[[1]]; b2 <- coef(m)[[2]]
+                        (-b1 + sqrt(b1^2 + 4 * b2 * y)) / (2 * b2) },
+  power     = \(y, m) exp((log(y) - coef(m)[[1]]) / coef(m)[[2]])
+)
+
+back_calculated <- imap(models, \(m, name) {
+  fit_dat %>%
+    mutate(model = name, pred_um = invert[[name]](net_rfu, m),
+           recovery_pct = recovery(pred_um, conc_um))
+}) %>%
+  list_rbind() %>%
+  select(model, standard, conc_um, replicate, rfu, net_rfu, pred_um, recovery_pct)
+
+str(back_calculated)
+```
+
+    tibble [63 × 8] (S3: tbl_df/tbl/data.frame)
+     $ model       : chr [1:63] "linear" "linear" "linear" "linear" ...
+     $ standard    : int [1:63] 1 2 3 4 5 6 7 1 2 3 ...
+     $ conc_um     : num [1:63] 500 250 125 100 50 25 2.5 500 250 125 ...
+     $ replicate   : chr [1:63] "A" "A" "A" "A" ...
+     $ rfu         : num [1:63] 16273 11772 7212 6493 4260 ...
+     $ net_rfu     : num [1:63] 15637 11136 6576 5857 3624 ...
+     $ pred_um     : num [1:63] 434 309 183 163 101 ...
+     $ recovery_pct: num [1:63] 86.8 123.7 146 162.6 201.2 ...
+
+## 6.3 Model comparison
+
+Summarises each model’s accuracy. `rmse_log` is the typical error in
+back-calculated concentration on a log scale (0.1 is roughly ±10%), so
+errors at low and high concentrations count equally. `n_no_solution`
+counts wells brighter than the model’s maximum: a quadratic that bends
+downward peaks and then falls, so RFU above its peak can’t be converted.
+`n_outside` is the number of wells (out of 21) outside 80-120% recovery,
+including any with no solution. The other columns use only the wells
+that could be converted.
+
+``` r
+model_comparison <- back_calculated %>%
+  summarise(rmse_log      = sqrt(mean(log(pred_um / conc_um)^2, na.rm = TRUE)),
+            min_recovery  = min(recovery_pct, na.rm = TRUE),
+            max_recovery  = max(recovery_pct, na.rm = TRUE),
+            n_no_solution = sum(is.na(pred_um)),
+            n_outside     = sum(is.na(pred_um) | recovery_pct < recovery_limits[1] |
+                                  recovery_pct > recovery_limits[2], na.rm = TRUE),
+            .by = model) %>%
+  arrange(rmse_log)
+
+str(model_comparison)
+show_table(model_comparison, digits = 3)
+```
+
+    tibble [3 × 6] (S3: tbl_df/tbl/data.frame)
+     $ model        : chr [1:3] "power" "quadratic" "linear"
+     $ rmse_log     : num [1:3] 0.0796 0.4401 0.7728
+     $ min_recovery : num [1:3] 85.4 91 85.8
+     $ max_recovery : num [1:3] 117 285 491
+     $ n_no_solution: int [1:3] 0 2 0
+     $ n_outside    : int [1:3] 0 11 18
+
+| model     | rmse_log | min_recovery | max_recovery | n_no_solution | n_outside |
+|:----------|:---------|:-------------|:-------------|:--------------|:----------|
+| power     | 0.080    | 85.378       | 116.959      | 0             | 0         |
+| quadratic | 0.440    | 91.024       | 284.647      | 2             | 11        |
+| linear    | 0.773    | 85.828       | 490.829      | 0             | 18        |
+
+## 6.4 Recovery by standard
+
+Shows where each model is accurate. Points inside the shaded band are
+within 80-120% of the actual concentration.
+
+``` r
+p_recovery <- ggplot(back_calculated, aes(conc_um, recovery_pct, colour = model)) +
+  annotate("rect", xmin = 0, xmax = Inf, ymin = recovery_limits[1],
+           ymax = recovery_limits[2], alpha = 0.1) +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  geom_point(size = 2, alpha = 0.7, position = position_dodge(width = 0.08)) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(linear = "#E69F00", quadratic = "#009E73",
+                                 power = "#0072B2")) +
+  labs(x = "Resorufin (µM, log scale)", y = "Back-calculated / actual (%)",
+       colour = "Model")
+
+p_recovery
+```
+
+![](04.00-resorufin-20261223-std_curve_files/figure-gfm/recovery-plot-1.png)<!-- -->
+
+``` r
+save_fig(p_recovery, "recovery_by_model.png")
+```
+
+## 6.5 Fitted curves
+
+Overlays each model on the blank-corrected standards.
+
+``` r
+fit_lines <- tibble(conc_um = exp(seq(log(1), log(500), length.out = 200))) %>%
+  mutate(linear    = predict(models$linear, newdata = .),
+         quadratic = predict(models$quadratic, newdata = .),
+         power     = exp(predict(models$power, newdata = .))) %>%
+  pivot_longer(-conc_um, names_to = "model", values_to = "net_rfu")
+
+p_fit <- ggplot(fit_dat, aes(conc_um, net_rfu)) +
+  geom_line(data = fit_lines, aes(colour = model), linewidth = 0.8) +
+  geom_point(size = 2, alpha = 0.7) +
+  scale_colour_manual(values = c(linear = "#E69F00", quadratic = "#009E73",
+                                 power = "#0072B2")) +
+  labs(x = "Resorufin (µM)", y = "Blank-corrected RFU", colour = "Model")
+
+p_fit
+```
+
+![](04.00-resorufin-20261223-std_curve_files/figure-gfm/fit-plot-1.png)<!-- -->
+
+``` r
+save_fig(p_fit, "model_fits.png")
+```
+
+## 6.6 Power model coefficients
+
+Records the power model’s coefficients and the range of standards it was
+fit to, so that other scripts can convert RFU to µM without refitting:
+
+`conc_um = ((rfu - blank_rfu) / a) ^ (1 / b)`
+
+`blank_rfu` must come from blanks of resazurin working stock read in the
+same experiment, not from this curve.
+
+``` r
+power_model <- tibble(
+  a         = exp(coef(models$power)[[1]]),
+  b         = coef(models$power)[[2]],
+  r2        = summary(models$power)$r.squared,
+  min_conc_um = min(fit_dat$conc_um),
+  max_conc_um = max(fit_dat$conc_um),
+  min_net_rfu = min(fit_dat$net_rfu),
+  max_net_rfu = max(fit_dat$net_rfu),
+  gain      = 35
+)
+
+str(power_model)
+show_table(power_model, digits = 3)
+```
+
+    tibble [1 × 8] (S3: tbl_df/tbl/data.frame)
+     $ a          : num 236
+     $ b          : num 0.691
+     $ r2         : num 0.998
+     $ min_conc_um: num 2.5
+     $ max_conc_um: num 500
+     $ min_net_rfu: num 418
+     $ max_net_rfu: num 15745
+     $ gain       : num 35
+
+| a       | b     | r2    | min_conc_um | max_conc_um | min_net_rfu | max_net_rfu | gain |
+|:--------|:------|:------|:------------|:------------|:------------|:------------|:-----|
+| 235.853 | 0.691 | 0.998 | 2.5         | 500         | 418         | 15745       | 35   |
+
+## 6.7 Top of the curve
+
+Checks whether the power model holds at the highest standard, or whether
+the curve is starting to flatten further. A local log-log slope well
+below the overall slope (0.69) between 250 and 500µM would mean the
+signal is approaching saturation.
+
+``` r
+top_of_curve <- standards_summary %>%
+  filter(conc_um > 0) %>%
+  arrange(conc_um) %>%
+  transmute(range_um = paste(lag(conc_um), "-", conc_um),
+            local_loglog_slope = log(mean_net_rfu / lag(mean_net_rfu)) /
+              log(conc_um / lag(conc_um))) %>%
+  filter(!is.na(local_loglog_slope))
+
+str(top_of_curve)
+show_table(top_of_curve, digits = 2)
+```
+
+    tibble [6 × 2] (S3: tbl_df/tbl/data.frame)
+     $ range_um          : chr [1:6] "2.5 - 25" "25 - 50" "50 - 100" "100 - 125" ...
+     $ local_loglog_slope: num [1:6] 0.707 0.757 0.676 0.503 0.784 ...
+
+| range_um  | local_loglog_slope |
+|:----------|:-------------------|
+| 2.5 - 25  | 0.71               |
+| 25 - 50   | 0.76               |
+| 50 - 100  | 0.68               |
+| 100 - 125 | 0.50               |
+| 125 - 250 | 0.78               |
+| 250 - 500 | 0.46               |
+
+# 7 Detection Limit
+
+Estimates the lowest resorufin concentration that can be told apart from
+the blank. The limit of detection (LOD) is the blank mean + 3 SD, and
+the limit of quantification (LOQ) is the blank mean + 10 SD; both are
+converted to µM with the power model. With only three blank wells, the
+SD, and so both limits, are rough estimates.
+
+``` r
+detection_limit <- tibble(
+  limit   = c("LOD (blank + 3 SD)", "LOQ (blank + 10 SD)"),
+  net_rfu = c(3, 10) * blank_sd
+) %>%
+  mutate(rfu = blank_mean + net_rfu,
+         conc_um = invert$power(net_rfu, models$power),
+         below_lowest_standard = conc_um < min(fit_dat$conc_um))
+
+str(detection_limit)
+show_table(detection_limit, digits = 2)
+```
+
+    tibble [2 × 5] (S3: tbl_df/tbl/data.frame)
+     $ limit                : chr [1:2] "LOD (blank + 3 SD)" "LOQ (blank + 10 SD)"
+     $ net_rfu              : num [1:2] 49.6 165.2
+     $ rfu                  : num [1:2] 686 801
+     $ conc_um              : num [1:2] 0.104 0.597
+     $ below_lowest_standard: logi [1:2] TRUE TRUE
+
+| limit               | net_rfu | rfu    | conc_um | below_lowest_standard |
+|:--------------------|:--------|:-------|:--------|:----------------------|
+| LOD (blank + 3 SD)  | 49.57   | 685.57 | 0.1     | TRUE                  |
+| LOQ (blank + 10 SD) | 165.23  | 801.23 | 0.6     | TRUE                  |
+
+# 8 Maximum Possible Signal
+
+Uses the power model to predict the RFU of a well in which all of the
+working solution’s resazurin has been converted to resorufin. No assay
+well can read higher than this, so it marks the top of the useful range.
+The adjusted concentration is the better estimate, but both are shown
+because the lot’s dye content hasn’t been confirmed. Converting
+resazurin also removes its own background fluorescence (the blank), so
+the true maximum would be slightly lower than this.
+
+``` r
+max_signal <- tibble(
+  basis        = names(resazurin_um),
+  resazurin_um = resazurin_um,
+  max_net_rfu  = exp(predict(models$power, newdata = tibble(conc_um = resazurin_um))),
+  max_rfu      = max_net_rfu + blank_mean,
+  within_standards = resazurin_um <= max(fit_dat$conc_um)
+)
+
+str(max_signal)
+show_table(max_signal, digits = 0)
+```
+
+    tibble [2 × 5] (S3: tbl_df/tbl/data.frame)
+     $ basis           : chr [1:2] "nominal" "adjusted"
+     $ resazurin_um    : Named num [1:2] 442 331
+      ..- attr(*, "names")= chr [1:2] "nominal" "adjusted"
+     $ max_net_rfu     : Named num [1:2] 15832 12979
+      ..- attr(*, "names")= chr [1:2] "1" "2"
+     $ max_rfu         : Named num [1:2] 16468 13615
+      ..- attr(*, "names")= chr [1:2] "1" "2"
+     $ within_standards: Named logi [1:2] TRUE TRUE
+      ..- attr(*, "names")= chr [1:2] "nominal" "adjusted"
+
+| basis    | resazurin_um | max_net_rfu | max_rfu | within_standards |
+|:---------|:-------------|:------------|:--------|:-----------------|
+| nominal  | 442          | 15832       | 16468   | TRUE             |
+| adjusted | 331          | 12979       | 13615   | TRUE             |
+
+## 8.1 RFU at fractions of complete conversion
+
+Shows what share of the resazurin has been used up at a given RFU, which
+gives a rough idea of how close a well is to running out of resazurin.
+Uses the adjusted concentration.
+
+``` r
+conversion_table <- tibble(pct_converted = c(5, 10, 25, 50, 75, 100)) %>%
+  mutate(resorufin_um = resazurin_um[["adjusted"]] * pct_converted / 100,
+         rfu = exp(predict(models$power, newdata = tibble(conc_um = resorufin_um))) +
+           blank_mean)
+
+str(conversion_table)
+show_table(conversion_table, digits = 0)
+```
+
+    tibble [6 × 3] (S3: tbl_df/tbl/data.frame)
+     $ pct_converted: num [1:6] 5 10 25 50 75 100
+     $ resorufin_um : num [1:6] 16.6 33.1 82.9 165.7 248.6 ...
+     $ rfu          : Named num [1:6] 2276 3282 5619 8678 11277 ...
+      ..- attr(*, "names")= chr [1:6] "1" "2" "3" "4" ...
+
+| pct_converted | resorufin_um | rfu   |
+|:--------------|:-------------|:------|
+| 5             | 17           | 2276  |
+| 10            | 33           | 3282  |
+| 25            | 83           | 5619  |
+| 50            | 166          | 8678  |
+| 75            | 249          | 11277 |
+| 100           | 331          | 13615 |
+
+# 9 Save Output Data
+
+Writes the main results to CSV files, so they can be used without
+re-running this script. Each file is described under Expected outputs.
+
+``` r
+list(standards = standards, standards_summary = standards_summary,
+     linear_range = linear_range, model_comparison = model_comparison,
+     power_model = power_model, back_calculated = back_calculated,
+     max_signal = max_signal) %>%
+  iwalk(~ write_csv(.x, file.path(out_dir, paste0(.y, ".csv"))))
+
+list.files(out_dir)
+```
+
+    [1] "back_calculated.csv"   "figures"               "linear_range.csv"     
+    [4] "max_signal.csv"        "model_comparison.csv"  "power_model.csv"      
+    [7] "README.md"             "standards_summary.csv" "standards.csv"        
+
+# 10 Conclusions
+
+Answers the five questions posed in the Background, then considers what
+the curve means for resazurin assays. The numbers are filled in from the
+results above, but the wording is not, so re-check it if the data
+change.
+
+**1. Replicates: highly reproducible.** CVs ranged from 0.6% to 4.1%
+across the eight standards. The empty wells read at most 3 RFU, which
+confirms the layout.
+
+**2. Linearity: the curve isn’t linear from 0µM, and is close to linear
+only over a mid range.**
+
+- Each extra µM of resorufin added less signal than the last: 171 RFU/µM
+  between 0 and 2.5µM, but only 17 RFU/µM between 250 and 500µM.
+- No linear fit from 0µM passed the 80-120% recovery criterion, even
+  over 0-25µM (2.5µM back-calculated to 162%). This happened even though
+  R² was ≥ 0.94 for every range, which shows why R² alone isn’t a good
+  test of linearity.
+- Leaving out 2.5µM, a straight line fits 25 - 125µM within the
+  criterion. That line doesn’t pass through the blank, so it can’t be
+  used below 25µM, and it rests on only four standards.
+- The log-log slope was 0.69 (95% CI 0.67-0.71), clearly below 1 (p \<
+  0.001). Doubling the resorufin concentration multiplies the signal by
+  about 1.61, not 2.
+
+**3. Calibration model: use the power model.**
+
+- It back-calculated every standard to within 85-117% (0 of 21 wells
+  outside 80-120%). The quadratic gave 91-285% (11 outside, 2 of them
+  above the curve’s peak and so impossible to convert) and the linear
+  86-491% (18 outside).
+- The equation is `conc_um = (net_rfu / 235.9) ^ (1 / 0.691)`, valid for
+  net RFU between ~420 and ~16,000 (2.5-500µM) at gain 35.
+- Between 250 and 500µM the local log-log slope fell to 0.46, the lowest
+  of any interval, so the curve may be starting to flatten at the top.
+  The 100-125µM interval was nearly as low (0.5), but those standards
+  are so close together that small pipetting errors have a large effect
+  on its slope. Treat values above 250µM as less certain.
+
+**4. Detection limit: well below the lowest standard.** The LOD was
+~0.1µM (686 RFU) and the LOQ ~0.6µM (801 RFU). Both are below the 2.5µM
+standard, so they are extrapolations from the power model and rest on
+only three blank wells.
+
+**5. Maximum possible signal: ~14,000 RFU.** If all of the working
+solution’s resazurin (~331µM, adjusted for dye content) were converted,
+a well would read ~14,000 RFU; at the nominal ~442µM, ~16,000 RFU. Both
+are within the range of the standards. Because the curve flattens, half
+the resazurin is already used up by ~8,700 RFU, which is 64% of the
+maximum signal.
+
+**What this means for resazurin assays**
+
+- **The plate reader doesn’t limit the signal.** Standards read up to
+  ~16,000 RFU at gain 35, above the maximum an assay can produce. If
+  assay wells level off well below ~14,000 RFU, the cause is in the
+  assay (e.g. organisms slowing down, or resorufin being reduced further
+  to non-fluorescent dihydroresorufin), not the reader. If they level
+  off near it, the resazurin has run out.
+- **Don’t treat RFU as proportional to resorufin.** Differences in
+  blank-corrected RFU understate differences in resorufin: a 2x
+  difference in net RFU is a ~2.7x difference in resorufin. The same
+  applies to fold-changes. Convert to µM first (and to nmol, by
+  multiplying by volume), then compare.
+- **Volume affects signal non-linearly.** Diluting the same amount of
+  resorufin into 2.5x the volume lowers its RFU by only ~1.9x, not 2.5x,
+  so multiplying RFU by volume doesn’t correct for volume. Converting to
+  µM before multiplying does.
+- **The conversion applies only to the same read conditions:** 200µL in
+  a 96-well plate, gain 35, on this reader. Samples read in other plate
+  types or volumes (different depth of liquid) need their own standard
+  curve, or 200µL aliquots transferred to a 96-well plate.
+- **The 500µM standard is above what any assay can reach.** Only
+  standards up to ~442µM are needed.
+
+**To improve the curve:**
+
+- Replace 500µM with a standard at or just above the working solution’s
+  actual resazurin concentration (~331-442µM). The top of the curve,
+  where it flattens most, would then sit at the true maximum, and the
+  wells saved could go to the extra low standards below.
+- Add standards between 2.5 and 25µM (e.g. 5, 10, 15µM), where
+  early-timepoint signals are likely to fall, and run more blanks (≥ 6)
+  to tighten the detection limit.
+- Check the resorufin’s dye content as well. If it is below 100% and the
+  standards weren’t adjusted for it, every concentration here is
+  overstated by the same factor. The shape of the curve (log-log slope)
+  wouldn’t change, but every converted µM value would.
+
+# 11 Session Info
+
+Records the R and package versions used, for reproducibility.
+
+``` r
+sessionInfo()
+```
+
+    R version 4.5.0 (2025-04-11)
+    Platform: x86_64-pc-linux-gnu
+    Running under: Ubuntu 24.04.5 LTS
+
+    Matrix products: default
+    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+
+    locale:
+     [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+     [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+     [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+     [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+     [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+    [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+
+    time zone: America/Los_Angeles
+    tzcode source: system (glibc)
+
+    attached base packages:
+    [1] stats     graphics  grDevices utils     datasets  methods   base     
+
+    other attached packages:
+     [1] broom_1.0.13    lubridate_1.9.5 forcats_1.0.1   stringr_1.6.0  
+     [5] dplyr_1.2.1     purrr_1.2.1     readr_2.2.0     tidyr_1.3.2    
+     [9] tibble_3.3.1    ggplot2_4.0.1   tidyverse_2.0.0
+
+    loaded via a namespace (and not attached):
+     [1] generics_0.1.4     stringi_1.8.7      hms_1.1.4          digest_0.6.37     
+     [5] magrittr_2.0.4     evaluate_1.0.5     grid_4.5.0         timechange_0.4.0  
+     [9] RColorBrewer_1.1-3 fastmap_1.2.0      rprojroot_2.1.1    backports_1.5.1   
+    [13] scales_1.4.0       textshaping_1.0.5  cli_3.6.5          rlang_1.1.7       
+    [17] crayon_1.5.3       bit64_4.6.0-1      withr_3.0.2        yaml_2.3.10       
+    [21] tools_4.5.0        parallel_4.5.0     tzdb_0.5.0         vctrs_0.7.3       
+    [25] R6_2.6.1           lifecycle_1.0.5    bit_4.6.0          vroom_1.7.1       
+    [29] ragg_1.5.2         pkgconfig_2.0.3    pillar_1.11.1      gtable_0.3.6      
+    [33] glue_1.8.0         systemfonts_1.3.2  xfun_0.58          tidyselect_1.2.1  
+    [37] rstudioapi_0.19.0  knitr_1.50         farver_2.1.2       htmltools_0.5.8.1 
+    [41] rmarkdown_2.29     labeling_0.4.3     compiler_4.5.0     S7_0.2.1          
+
+---
+
+<!-- END KNITTED MARKDOWN: 04.00-resorufin-20261223-std_curve.md -->
